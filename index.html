@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Adana Testi</title>
+<meta name="claude:search" content="Adana temalı iki testli bir bilgi yarışması sitesi. Ziyaretçi Adana’yı ne kadar tanıdığını ya da ne kadar Adanalı olduğunu seçip çoktan seçmeli soruları çözer ve yüzde olarak puan alır. Portakal maskotlu, renkli bir quiz.">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+  /* RENKLER */
+  :root { --zemin:#fff3df; --kart:#ffffff; --yazi:#35131f; --salgam:#8a1f46; --portakal:#f28c1b; --yaprak:#24613f; --buton-yazi:#ffffff; color-scheme:light; box-sizing:border-box; padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px); }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) { --zemin:#24101a; --kart:#371a27; --yazi:#ffeedd; --salgam:#ff8fb3; --portakal:#f89a2e; --yaprak:#7fd0a0; --buton-yazi:#24101a; color-scheme:dark; }
+  }
+  :root[data-theme="dark"] { --zemin:#24101a; --kart:#371a27; --yazi:#ffeedd; --salgam:#ff8fb3; --portakal:#f89a2e; --yaprak:#7fd0a0; --buton-yazi:#24101a; color-scheme:dark; }
+
+  * { box-sizing:border-box; margin:0; }
+  body { background:var(--zemin); color:var(--yazi); font-family:'Baloo 2', system-ui, sans-serif; font-size:1.1rem; }
+  main { max-width:34rem; margin:0 auto; padding:1.5rem 1rem 2rem; text-align:center; }
+  h1 { font-size:2.3rem; line-height:1.1; color:var(--salgam); margin:.5rem 0; }
+  h2 { font-size:1.5rem; line-height:1.25; margin:1rem 0; }
+  svg { width:7rem; height:7rem; }
+  button { display:block; width:100%; margin-top:.8rem; padding:1rem; font:700 1.1rem 'Baloo 2', system-ui, sans-serif; background:var(--kart); color:var(--yazi); border:3px solid var(--yazi); border-radius:1rem; cursor:pointer; }
+  button:hover, button:focus-visible { border-color:var(--portakal); }
+  .ana { background:var(--yaprak); color:var(--buton-yazi); border-color:var(--yaprak); }
+  .test { padding:1.4rem 1rem; box-shadow:6px 6px 0 var(--portakal); margin-top:1.3rem; }
+  .test b { display:block; font-size:1.4rem; }
+  .cubuk { height:.6rem; background:var(--kart); border-radius:1rem; overflow:hidden; margin:.5rem 0; }
+  .cubuk div { height:100%; background:var(--portakal); }
+  img { max-width:100%; border-radius:1rem; }
+  .puan { font-size:5rem; font-weight:800; line-height:1.1; color:var(--salgam); }
+</style>
+</head>
+<body>
+<main id="ekran"></main>
+
+<script>
+// Fotoğraf eklenene kadar görünen geçici resim
+const bosResim = "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="400" height="220"><rect width="400" height="220" fill="#f28c1b"/><text x="200" y="118" font-size="24" text-anchor="middle" fill="#35131f">Fotoğraf buraya</text></svg>');
+
+// ===== SORULAR: sadece bu bölümü değiştirmen yeterli =====
+// puanlar: her şıkkın puanı (sırasıyla A, B, C, D)
+const testler = {
+  bilgi: {
+    ad: "Adana’yı ne kadar iyi tanıyorsun?",
+    sorular: [
+      { soru: "Adana’nın plaka kodu kaçtır?", siklar: ["01", "07", "27", "33"], puanlar: [1, 0, 0, 0] },
+      { soru: "Şehrin içinden geçen nehir hangisidir?", siklar: ["Fırat", "Seyhan", "Meriç", "Gediz"], puanlar: [0, 1, 0, 0] },
+      { soru: "Fotoğraftaki yer neresi? (örnek)", resim: bosResim, siklar: ["Varda Köprüsü", "Büyük Saat", "Taş Köprü", "Sabancı Merkez Camii"], puanlar: [0, 0, 1, 0] }
+    ],
+    yorumlar: ["Adana’ya bir gezi şart.", "Fena değil, biraz daha gez.", "Sen bu şehri avucunun içi gibi biliyorsun!"]
+  },
+  adanali: {
+    ad: "Ne kadar Adanalısın?",
+    sorular: [
+      { soru: "Kebabın yanında ne içersin?", siklar: ["Şalgam", "Ayran", "Kola", "Su"], puanlar: [3, 2, 1, 0] },
+      { soru: "Hava 45 derece. Planın ne?", siklar: ["Bu daha serin sayılır", "Bici bici yerim", "Klimanın altından çıkmam", "Şehri terk ederim"], puanlar: [3, 2, 1, 0] },
+      { soru: "Sabah kahvaltısında ciğer?", siklar: ["Olmazsa olmaz", "Ara sıra", "Bir kere denedim", "Asla"], puanlar: [3, 2, 1, 0] }
+    ],
+    yorumlar: ["Turist sayılırsın.", "Adanalılık yolunda ilerliyorsun.", "Sen olmuşsun gardaş!"]
+  }
+};
+// ===== SORULARIN SONU =====
+
+const ekran = document.getElementById("ekran");
+const portakal = '<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="56" r="40" fill="#f28c1b"/><path d="M50 18Q62 0 82 8Q72 28 50 18" fill="#3d8b5a"/><circle cx="37" cy="52" r="5" fill="#35131f"/><circle cx="63" cy="52" r="5" fill="#35131f"/><path d="M36 68Q50 82 64 68" stroke="#35131f" stroke-width="4" fill="none" stroke-linecap="round"/></svg>';
+
+let secilen, sira, toplam;
+
+// Ana ekran: iki test
+function anaEkran() {
+  ekran.innerHTML = portakal + '<h1>Adana Testi</h1><p>Hangisini çözmek istersin?</p>'
+    + '<button class="test" onclick="basla(\'bilgi\')"><b>Adana’yı ne kadar iyi tanıyorsun?</b>Bilgini sına</button>'
+    + '<button class="test" onclick="basla(\'adanali\')"><b>Ne kadar Adanalısın?</b>Alışkanlıklarını seç</button>';
+}
+
+function basla(testAdi) {
+  secilen = testler[testAdi];
+  sira = 0;
+  toplam = 0;
+  soruGoster();
+}
+
+function soruGoster() {
+  const s = secilen.sorular[sira];
+  const adet = secilen.sorular.length;
+  let html = '<p>' + secilen.ad + '</p>'
+    + '<div class="cubuk"><div style="width:' + ((sira + 1) / adet * 100) + '%"></div></div>'
+    + '<p>' + (sira + 1) + ' / ' + adet + '</p><h2>' + s.soru + '</h2>';
+  if (s.resim) html += '<img src="' + s.resim + '" alt="Soru fotoğrafı">';
+  s.siklar.forEach(function (sik, i) {
+    html += '<button onclick="cevapla(' + i + ')">' + sik + '</button>';
+  });
+  ekran.innerHTML = html;
+  window.scrollTo(0, 0);
+}
+
+// Seçilen şıkkın puanını ekle, sonraki soruya geç
+function cevapla(i) {
+  toplam += secilen.sorular[sira].puanlar[i];
+  sira++;
+  if (sira < secilen.sorular.length) soruGoster();
+  else sonucGoster();
+}
+
+function sonucGoster() {
+  // Alınabilecek en yüksek puanı hesapla
+  let enYuksek = 0;
+  secilen.sorular.forEach(function (s) { enYuksek += Math.max(...s.puanlar); });
+  const yuzde = Math.round(toplam / enYuksek * 100);
+
+  let yorum = secilen.yorumlar[0];
+  if (yuzde >= 40) yorum = secilen.yorumlar[1];
+  if (yuzde >= 75) yorum = secilen.yorumlar[2];
+
+  ekran.innerHTML = portakal + '<p>' + secilen.ad + '</p><div class="puan">%' + yuzde + '</div><h2>' + yorum + '</h2>'
+    + '<button class="ana" id="tekrar">Tekrar çöz</button><button onclick="anaEkran()">Ana ekrana dön</button>';
+  const testAdi = secilen === testler.bilgi ? "bilgi" : "adanali";
+  document.getElementById("tekrar").onclick = function () { basla(testAdi); };
+}
+
+anaEkran();
+</script>
+</body>
+</html>
